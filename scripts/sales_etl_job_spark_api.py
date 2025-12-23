@@ -3,7 +3,7 @@ import configparser
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import when
 
-def main(run_date):
+def main(run_date, env):
     # Initiate Spark Session
     spark = SparkSession.builder \
         .appName("SalesETLJob") \
@@ -13,7 +13,10 @@ def main(run_date):
     # Load config.ini
     config = configparser.ConfigParser()
     config.read("/opt/spark-apps/sales-etl-test/conf/config.ini")
-    hdfs_dir = config["paths"]["hdfs_dir"]
+    if env == 'prod':
+        hdfs_dir = config["prod"]["hdfs_dir"]
+    else:
+        hdfs_dir = config["dev"]["hdfs_dir"]
     sales_path = f"{hdfs_dir}input/sales.csv"
     products_path = f"{hdfs_dir}input/products.json"
 
@@ -56,8 +59,9 @@ def main(run_date):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Please provide run_date argument in format YYYY-MM-DD")
+        print("Two parameters required: run_date(<YYYY-MM-DD>) and env('dev' or 'prod')")
         sys.exit(1)
 
     run_date = sys.argv[1]
-    main(run_date)
+    env = sys.argv[2]
+    main(run_date, env)
